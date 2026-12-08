@@ -1,0 +1,32 @@
+{
+  "_note": "Owner-provided sample reviews for testing review storage, alerts, theme tagging and next steps. Star ratings and authors were not provided; rating is null and expected_band is our reading of the text. Set ratings explicitly in tests.",
+  "reviews": [
+    {
+      "id": "sample-1",
+      "source": "google",
+      "author": null,
+      "rating": null,
+      "expected_band": "high",
+      "text": "Sampson approached me about body work on my Toyota 4Runner. Trust me when I say I was skeptical.... but man did he deliver!\nIn less then 20 minutes, he de-fogged my headlights and eliminatesd rust spots on my back hatch. Complete with paint!\nWild.\nHe was fast, efficient and professional. I have never been so happy to have a quick chat with a guy in a parking lot.",
+      "expected_themes": ["workmanship", "wait time"]
+    },
+    {
+      "id": "sample-2",
+      "source": "google",
+      "author": null,
+      "rating": null,
+      "expected_band": "low",
+      "text": "He is a scammer. Approached me to get a ding out of my door an ended up scuffing my paint in the process. Used spray paint and a WATER BOTTLE and left me with more damage than I started with",
+      "expected_themes": ["workmanship"]
+    },
+    {
+      "id": "sample-3",
+      "source": "google",
+      "author": null,
+      "rating": null,
+      "expected_band": "low",
+      "text": "Unfortunately the paint touch up was spotty which caused a mismatch in color. The dent repair was not complete either so overall it wasn't a great experience for the money.",
+      "expected_themes": ["workmanship", "pricing clarity"]
+    }
+  ]
+}

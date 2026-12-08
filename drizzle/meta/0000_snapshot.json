@@ -1,0 +1,963 @@
+{
+  "id": "5215326d-e5dc-4635-ade1-61bf32a07c5a",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.alert": {
+      "name": "alert",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "shop_id": {
+          "name": "shop_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "alert_kind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ref": {
+          "name": "ref",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "severity": {
+          "name": "severity",
+          "type": "alert_severity",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "delivered_at": {
+          "name": "delivered_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "alert_shop_id_shop_id_fk": {
+          "name": "alert_shop_id_shop_id_fk",
+          "tableFrom": "alert",
+          "tableTo": "shop",
+          "columnsFrom": [
+            "shop_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "alert_shop_kind_ref_unique": {
+          "name": "alert_shop_kind_ref_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "shop_id",
+            "kind",
+            "ref"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "alert_ref_trimmed": {
+          "name": "alert_ref_trimmed",
+          "value": "char_length(btrim(\"alert\".\"ref\")) = char_length(\"alert\".\"ref\") AND char_length(\"alert\".\"ref\") BETWEEN 1 AND 200"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.customer": {
+      "name": "customer",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "shop_id": {
+          "name": "shop_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone_e164": {
+          "name": "phone_e164",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sms_consent_at": {
+          "name": "sms_consent_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sms_consent_source": {
+          "name": "sms_consent_source",
+          "type": "sms_consent_source",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "opted_out_at": {
+          "name": "opted_out_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "customer_phone_idx": {
+          "name": "customer_phone_idx",
+          "columns": [
+            {
+              "expression": "phone_e164",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "customer_shop_id_shop_id_fk": {
+          "name": "customer_shop_id_shop_id_fk",
+          "tableFrom": "customer",
+          "tableTo": "shop",
+          "columnsFrom": [
+            "shop_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "customer_shop_phone_unique": {
+          "name": "customer_shop_phone_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "shop_id",
+            "phone_e164"
+          ]
+        },
+        "customer_id_shop_unique": {
+          "name": "customer_id_shop_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "shop_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "customer_name_trimmed": {
+          "name": "customer_name_trimmed",
+          "value": "char_length(btrim(\"customer\".\"name\")) = char_length(\"customer\".\"name\") AND char_length(\"customer\".\"name\") BETWEEN 1 AND 120"
+        },
+        "customer_phone_e164": {
+          "name": "customer_phone_e164",
+          "value": "\"customer\".\"phone_e164\" ~ '^\\+[1-9][0-9]{7,14}$'"
+        },
+        "customer_sms_consent_pair": {
+          "name": "customer_sms_consent_pair",
+          "value": "(\"customer\".\"sms_consent_at\" IS NULL AND \"customer\".\"sms_consent_source\" IS NULL) OR (\"customer\".\"sms_consent_at\" IS NOT NULL AND \"customer\".\"sms_consent_source\" IS NOT NULL)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.feedback_request": {
+      "name": "feedback_request",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "repair_order_id": {
+          "name": "repair_order_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shop_id": {
+          "name": "shop_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "feedback_request_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "channel": {
+          "name": "channel",
+          "type": "feedback_channel",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scheduled_send_at": {
+          "name": "scheduled_send_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sent_at": {
+          "name": "sent_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "claimed_at": {
+          "name": "claimed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "message_sid": {
+          "name": "message_sid",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "skip_reason": {
+          "name": "skip_reason",
+          "type": "feedback_skip_reason",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "token": {
+          "name": "token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "feedback_request_due_idx": {
+          "name": "feedback_request_due_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "scheduled_send_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "feedback_request_shop_id_shop_id_fk": {
+          "name": "feedback_request_shop_id_shop_id_fk",
+          "tableFrom": "feedback_request",
+          "tableTo": "shop",
+          "columnsFrom": [
+            "shop_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "feedback_request_repair_order_same_shop_fk": {
+          "name": "feedback_request_repair_order_same_shop_fk",
+          "tableFrom": "feedback_request",
+          "tableTo": "repair_order",
+          "columnsFrom": [
+            "repair_order_id",
+            "shop_id"
+          ],
+          "columnsTo": [
+            "id",
+            "shop_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "feedback_request_repair_order_unique": {
+          "name": "feedback_request_repair_order_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "repair_order_id"
+          ]
+        },
+        "feedback_request_token_unique": {
+          "name": "feedback_request_token_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "token"
+          ]
+        },
+        "feedback_request_id_shop_unique": {
+          "name": "feedback_request_id_shop_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "shop_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "feedback_request_token_format": {
+          "name": "feedback_request_token_format",
+          "value": "\"feedback_request\".\"token\" ~ '^[A-Za-z0-9_-]{43,128}$'"
+        },
+        "feedback_request_status_shape": {
+          "name": "feedback_request_status_shape",
+          "value": "(\n        \"feedback_request\".\"status\" = 'scheduled'\n        AND \"feedback_request\".\"sent_at\" IS NULL\n        AND \"feedback_request\".\"message_sid\" IS NULL\n        AND \"feedback_request\".\"skip_reason\" IS NULL\n        AND \"feedback_request\".\"claimed_at\" IS NULL\n      ) OR (\n        \"feedback_request\".\"status\" = 'sending'\n        AND \"feedback_request\".\"claimed_at\" IS NOT NULL\n        AND \"feedback_request\".\"sent_at\" IS NULL\n        AND \"feedback_request\".\"message_sid\" IS NULL\n        AND \"feedback_request\".\"skip_reason\" IS NULL\n      ) OR (\n        \"feedback_request\".\"status\" = 'sent'\n        AND \"feedback_request\".\"claimed_at\" IS NOT NULL\n        AND \"feedback_request\".\"sent_at\" IS NOT NULL\n        AND \"feedback_request\".\"message_sid\" IS NOT NULL\n        AND char_length(\"feedback_request\".\"message_sid\") > 0\n        AND \"feedback_request\".\"skip_reason\" IS NULL\n      ) OR (\n        \"feedback_request\".\"status\" = 'skipped'\n        AND \"feedback_request\".\"skip_reason\" IS NOT NULL\n        AND \"feedback_request\".\"sent_at\" IS NULL\n        AND \"feedback_request\".\"message_sid\" IS NULL\n        AND \"feedback_request\".\"claimed_at\" IS NULL\n      )"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.feedback_response_theme": {
+      "name": "feedback_response_theme",
+      "schema": "",
+      "columns": {
+        "response_id": {
+          "name": "response_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "theme": {
+          "name": "theme",
+          "type": "theme_tag",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "feedback_response_theme_response_id_feedback_response_id_fk": {
+          "name": "feedback_response_theme_response_id_feedback_response_id_fk",
+          "tableFrom": "feedback_response_theme",
+          "tableTo": "feedback_response",
+          "columnsFrom": [
+            "response_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "feedback_response_theme_response_id_theme_pk": {
+          "name": "feedback_response_theme_response_id_theme_pk",
+          "columns": [
+            "response_id",
+            "theme"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.feedback_response": {
+      "name": "feedback_response",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "feedback_request_id": {
+          "name": "feedback_request_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shop_id": {
+          "name": "shop_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rating": {
+          "name": "rating",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "comment": {
+          "name": "comment",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "feedback_response_shop_id_shop_id_fk": {
+          "name": "feedback_response_shop_id_shop_id_fk",
+          "tableFrom": "feedback_response",
+          "tableTo": "shop",
+          "columnsFrom": [
+            "shop_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "feedback_response_request_same_shop_fk": {
+          "name": "feedback_response_request_same_shop_fk",
+          "tableFrom": "feedback_response",
+          "tableTo": "feedback_request",
+          "columnsFrom": [
+            "feedback_request_id",
+            "shop_id"
+          ],
+          "columnsTo": [
+            "id",
+            "shop_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "feedback_response_one_per_request": {
+          "name": "feedback_response_one_per_request",
+          "nullsNotDistinct": false,
+          "columns": [
+            "feedback_request_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "feedback_response_rating_range": {
+          "name": "feedback_response_rating_range",
+          "value": "\"feedback_response\".\"rating\" BETWEEN 1 AND 5"
+        },
+        "feedback_response_comment_trimmed": {
+          "name": "feedback_response_comment_trimmed",
+          "value": "\"feedback_response\".\"comment\" IS NULL OR (char_length(btrim(\"feedback_response\".\"comment\")) = char_length(\"feedback_response\".\"comment\") AND char_length(\"feedback_response\".\"comment\") BETWEEN 1 AND 2000)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.repair_order": {
+      "name": "repair_order",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "shop_id": {
+          "name": "shop_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "customer_id": {
+          "name": "customer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "external_id": {
+          "name": "external_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source": {
+          "name": "source",
+          "type": "repair_order_source",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "service_description": {
+          "name": "service_description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "completed_at": {
+          "name": "completed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "picked_up_at": {
+          "name": "picked_up_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "repair_order_shop_id_shop_id_fk": {
+          "name": "repair_order_shop_id_shop_id_fk",
+          "tableFrom": "repair_order",
+          "tableTo": "shop",
+          "columnsFrom": [
+            "shop_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "repair_order_customer_same_shop_fk": {
+          "name": "repair_order_customer_same_shop_fk",
+          "tableFrom": "repair_order",
+          "tableTo": "customer",
+          "columnsFrom": [
+            "customer_id",
+            "shop_id"
+          ],
+          "columnsTo": [
+            "id",
+            "shop_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "repair_order_external_unique": {
+          "name": "repair_order_external_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "shop_id",
+            "source",
+            "external_id"
+          ]
+        },
+        "repair_order_id_shop_unique": {
+          "name": "repair_order_id_shop_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "shop_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "repair_order_external_id_trimmed": {
+          "name": "repair_order_external_id_trimmed",
+          "value": "char_length(btrim(\"repair_order\".\"external_id\")) = char_length(\"repair_order\".\"external_id\") AND char_length(\"repair_order\".\"external_id\") BETWEEN 1 AND 128"
+        },
+        "repair_order_service_trimmed": {
+          "name": "repair_order_service_trimmed",
+          "value": "char_length(btrim(\"repair_order\".\"service_description\")) = char_length(\"repair_order\".\"service_description\") AND char_length(\"repair_order\".\"service_description\") BETWEEN 1 AND 200"
+        },
+        "repair_order_pickup_after_complete": {
+          "name": "repair_order_pickup_after_complete",
+          "value": "\"repair_order\".\"picked_up_at\" IS NULL OR \"repair_order\".\"completed_at\" IS NULL OR \"repair_order\".\"picked_up_at\" >= \"repair_order\".\"completed_at\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.review": {
+      "name": "review",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "shop_id": {
+          "name": "shop_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source": {
+          "name": "source",
+          "type": "review_source",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "external_id": {
+          "name": "external_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rating": {
+          "name": "rating",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "text": {
+          "name": "text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "author": {
+          "name": "author",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "review_shop_id_shop_id_fk": {
+          "name": "review_shop_id_shop_id_fk",
+          "tableFrom": "review",
+          "tableTo": "shop",
+          "columnsFrom": [
+            "shop_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "review_source_external_unique": {
+          "name": "review_source_external_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "source",
+            "external_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "review_external_id_trimmed": {
+          "name": "review_external_id_trimmed",
+          "value": "char_length(btrim(\"review\".\"external_id\")) = char_length(\"review\".\"external_id\") AND char_length(\"review\".\"external_id\") BETWEEN 1 AND 128"
+        },
+        "review_rating_range": {
+          "name": "review_rating_range",
+          "value": "\"review\".\"rating\" IS NULL OR \"review\".\"rating\" BETWEEN 1 AND 5"
+        },
+        "review_text_length": {
+          "name": "review_text_length",
+          "value": "\"review\".\"text\" IS NULL OR char_length(\"review\".\"text\") <= 10000"
+        },
+        "review_author_trimmed": {
+          "name": "review_author_trimmed",
+          "value": "\"review\".\"author\" IS NULL OR (char_length(btrim(\"review\".\"author\")) = char_length(\"review\".\"author\") AND char_length(\"review\".\"author\") BETWEEN 1 AND 200)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.shop": {
+      "name": "shop",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "timezone": {
+          "name": "timezone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quiet_hours_start": {
+          "name": "quiet_hours_start",
+          "type": "time",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quiet_hours_end": {
+          "name": "quiet_hours_end",
+          "type": "time",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "google_review_url": {
+          "name": "google_review_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "owner_contact": {
+          "name": "owner_contact",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "shop_slug_unique": {
+          "name": "shop_slug_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "slug"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "shop_name_trimmed": {
+          "name": "shop_name_trimmed",
+          "value": "char_length(btrim(\"shop\".\"name\")) = char_length(\"shop\".\"name\") AND char_length(\"shop\".\"name\") BETWEEN 1 AND 120"
+        },
+        "shop_slug_format": {
+          "name": "shop_slug_format",
+          "value": "\"shop\".\"slug\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'"
+        },
+        "shop_timezone_trimmed": {
+          "name": "shop_timezone_trimmed",
+          "value": "char_length(btrim(\"shop\".\"timezone\")) = char_length(\"shop\".\"timezone\") AND char_length(\"shop\".\"timezone\") BETWEEN 1 AND 64"
+        },
+        "shop_quiet_hours_window": {
+          "name": "shop_quiet_hours_window",
+          "value": "\"shop\".\"quiet_hours_start\" <> \"shop\".\"quiet_hours_end\""
+        },
+        "shop_google_review_url_https": {
+          "name": "shop_google_review_url_https",
+          "value": "\"shop\".\"google_review_url\" IS NULL OR (char_length(\"shop\".\"google_review_url\") <= 500 AND \"shop\".\"google_review_url\" ~ '^https://[^[:space:]]+$')"
+        },
+        "shop_owner_contact_trimmed": {
+          "name": "shop_owner_contact_trimmed",
+          "value": "char_length(btrim(\"shop\".\"owner_contact\")) = char_length(\"shop\".\"owner_contact\") AND char_length(\"shop\".\"owner_contact\") BETWEEN 3 AND 200"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.alert_kind": {
+      "name": "alert_kind",
+      "schema": "public",
+      "values": [
+        "low_feedback_rating"
+      ]
+    },
+    "public.alert_severity": {
+      "name": "alert_severity",
+      "schema": "public",
+      "values": [
+        "info",
+        "warning",
+        "critical"
+      ]
+    },
+    "public.feedback_channel": {
+      "name": "feedback_channel",
+      "schema": "public",
+      "values": [
+        "sms",
+        "qr"
+      ]
+    },
+    "public.feedback_request_status": {
+      "name": "feedback_request_status",
+      "schema": "public",
+      "values": [
+        "scheduled",
+        "sending",
+        "sent",
+        "skipped"
+      ]
+    },
+    "public.feedback_skip_reason": {
+      "name": "feedback_skip_reason",
+      "schema": "public",
+      "values": [
+        "no_consent",
+        "opted_out"
+      ]
+    },
+    "public.repair_order_source": {
+      "name": "repair_order_source",
+      "schema": "public",
+      "values": [
+        "tekmetric",
+        "shopware",
+        "manual"
+      ]
+    },
+    "public.review_source": {
+      "name": "review_source",
+      "schema": "public",
+      "values": [
+        "google"
+      ]
+    },
+    "public.sms_consent_source": {
+      "name": "sms_consent_source",
+      "schema": "public",
+      "values": [
+        "verbal",
+        "written",
+        "web_form",
+        "import"
+      ]
+    },
+    "public.theme_tag": {
+      "name": "theme_tag",
+      "schema": "public",
+      "values": [
+        "pricing_clarity",
+        "communication",
+        "wait_time",
+        "workmanship"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
